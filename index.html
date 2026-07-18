@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adventure Worlds RPG</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,"Noto Sans Thai",sans-serif;
+background:radial-gradient(circle at top,#1e293b,#0f172a 80%);
+color:white;
+min-height:100vh;
+overflow-x:hidden
+}
+button{
+font:inherit;
+cursor:pointer
+}
+.app{
+max-width:1250px;
+margin:auto;
+padding:18px
+}
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+margin-bottom:10px
+}
+.logo{
+font-size:clamp(24px,4vw,42px);
+font-weight:900;
+background:linear-gradient(90deg,#fff,#38bdf8,#a855f7);
+-webkit-background-clip:text;
+color:transparent
+}
+.wallet{
+background:#1e293b;
+border:2px solid #38bdf844;
+padding:10px 20px;
+border-radius:30px;
+font-size:18px;
+font-weight:bold;
+box-shadow:0 0 15px #38bdf822
+}
+.screen{display:none}
+.screen.active{display:block}
+.card{
+margin-top:15px;
+padding:25px;
+border-radius:25px;
+background:#111827ee;
+border:1px solid #ffffff15;
+box-shadow:0 20px 50px #000c
+}
+.hero{text-align:center;padding:50px 20px}
+.hero h1{
+font-size:clamp(35px,7vw,75px);
+margin:0 0 15px;
+background:linear-gradient(180deg,#fff,#94a3b8);
+-webkit-background-clip:text;
+color:transparent
+}
+.btn{
+border:0;
+border-radius:14px;
+padding:13px 21px;
+margin:5px;
+color:white;
+font-weight:bold;
+background:#334155;
+box-shadow:0 4px 0 #0f172a;
+transition:.1s
+}
+.btn:hover{
+transform:translateY(-2px);
+filter:brightness(1.15)
+}
+.btn:active{
+transform:translateY(2px);
+box-shadow:none
+}
+.primary{background:linear-gradient(135deg,#3b82f6,#8b5cf6)}
+.green{background:linear-gradient(135deg,#10b981,#4ade80)}
+.gold{background:linear-gradient(135deg,#f59e0b,#facc15);color:#1e1b4b}
+.red{background:linear-gradient(135deg,#ef4444,#f97316)}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:16px
+}
+.world,.stage,.character{
+background:#1f2937;
+border:1px solid #ffffff10;
+border-radius:20px;
+padding:18px;
+transition:.2s
+}
+.world:hover,.stage:hover,.character:hover{
+transform:translateY(-4px);
+border-color:#38bdf866;
+box-shadow:0 10px 25px #000a
+}
+.locked{opacity:.35;filter:grayscale(1);pointer-events:none}
+.done{border-color:#10b981;box-shadow:0 0 10px #10b98122}
+.current{border-color:#f59e0b}
+.big{font-size:50px;margin-bottom:10px}
+canvas{
+display:block;
+width:100%;
+height:auto;
+border-radius:20px;
+background:#000;
+box-shadow:0 10px 30px #000a
+}
+.gamebox{position:relative}
+.hud{
+position:absolute;
+top:15px;
+left:15px;
+right:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+pointer-events:none;
+font-family:monospace
+}
+.hp-container{
+background:#090d16cc;
+padding:10px 15px;
+border-radius:15px;
+display:flex;
+align-items:center;
+gap:10px;
+border:1px solid #ffffff11;
+min-width:240px
+}
+.hp-bar-bg{
+flex:1;
+height:16px;
+background:#374151;
+border-radius:8px;
+overflow:hidden;
+border:1px solid #000
+}
+.hp-bar-fill{
+height:100%;
+width:100%;
+background:linear-gradient(90deg,#ef4444,#b91c1c);
+transition:width 0.1s ease;
+box-shadow:0 0 8px #ef4444
+}
+.hud-info{
+display:flex;
+gap:10px
+}
+.hud-info span{
+background:#090d16cc;
+padding:10px 16px;
+border-radius:15px;
+font-weight:bold;
+border:1px solid #ffffff11;
+font-size:16px
+}
+.controls{text-align:center;margin-top:15px}
+.control{font-size:25px;min-width:75px;padding:15px}
+.progress{
+height:12px;
+background:#1f2937;
+border-radius:20px;
+overflow:hidden;
+margin:20px 0
+}
+.progressbar{
+height:100%;
+width:0;
+background:linear-gradient(90deg,#10b981,#38bdf8)
+}
+.question{text-align:center}
+.questiontext{
+font-size:clamp(20px,4vw,32px);
+font-weight:bold;
+margin:25px 0;
+line-height:1.5
+}
+.answers{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:14px
+}
+.answer{
+padding:22px;
+border:2px solid #ffffff08;
+border-radius:16px;
+background:#1f2937;
+color:white;
+font-size:18px;
+font-weight:bold;
+transition:.15s
+}
+.answer:hover{background:#374151;border-color:#38bdf8}
+.correct{background:#065f46!important;border-color:#34d399!important;box-shadow:0 0 15px #34d39944}
+.wrong{background:#991b1b!important;border-color:#f87171!important;box-shadow:0 0 15px #f8717144}
+.setting-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px;
+background:#1f2937;
+margin-bottom:12px;
+border-radius:15px
+}
+@media(max-width:650px){
+.answers{grid-template-columns:1fr}
+.card{padding:15px} /* ✨ แก้ไข Syntax Error ตรงนี้ให้ถูกต้องแล้ว */
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<div class="top">
+<div class="logo">🌌 RPG ADVENTURE LORE</div>
+<div class="wallet">🪙 <span id="coins">0</span></div>
+</div>
+
+<section id="home" class="screen active">
+<div class="card hero">
+<h1>⚔️ HEROES OF LORE</h1>
+<p class="small">กระโดดขวางสิ่งกีดขวางตามธีมโลก เก็บโทเคน และปลดล็อกประตูคำถามระเบิดปัญญา</p>
+<div style="margin-top:30px">
+<button class="btn primary" onclick="uiClick(); show('map')">🗺️ แผนที่ผจญภัย</button>
+<button class="btn gold" onclick="uiClick(); show('shop')">🛒 ค่ายฮีโร่</button>
+<button class="btn" onclick="uiClick(); show('howto')">📖 คู่มือรบ</button>
+<button class="btn" style="background:#475569" onclick="uiClick(); show('settings')">⚙️ ตั้งค่า</button>
+</div>
+</div>
+</section>
+
+<section id="settings" class="screen">
+<div class="card">
+<h2>⚙️ ตั้งค่าระบบเสียง</h2>
+<div class="setting-row">
+<span>🎵 เพลงประกอบด่าน (BGM)</span>
+<button id="btnToggleBGM" class="btn green" onclick="uiClick(); toggleBGM()">เปิด</button>
+</div>
+<div class="setting-row">
+<span>🔊 เอฟเฟกต์การชน/เก็บเสียง (SFX)</span>
+<button id="btnToggleSFX" class="btn green" onclick="uiClick(); toggleSFX()">เปิด</button>
+</div>
+<button class="btn" onclick="uiClick(); show('home')">← กลับหน้าแรก</button>
+</div>
+</section>
+
+<section id="map" class="screen">
+<div class="card">
+<h2>🗺️ อาณาจักรทั้งหมด</h2>
+<div id="worldList" class="grid"></div>
+<button class="btn" onclick="uiClick(); show('home')">← กลับหน้าแรก</button>
+</div>
+</section>
+
+<section id="stages" class="screen">
+<div class="card">
+<h2 id="stageTitle"></h2>
+<p class="small">เอาชีวิตรอดจากอุปสรรคเพื่อไปให้ถึงจุดหมายปลายทางของด่าน</p>
+<div id="stageList" class="grid"></div>
+<button class="btn" onclick="uiClick(); show('map')">← กลับแผนที่ใหญ่</button>
+</div>
+</section>
+
+<section id="shop" class="screen">
+<div class="card">
+<h2>🛒 เลือกซื้อและเปลี่ยนตัวละคร</h2>
+<div id="characterList" class="grid"></div>
+<button class="btn" onclick="uiClick(); show('home')">← กลับหน้าแรก</button>
+</div>
+</section>
+
+<section id="howto" class="screen">
+<div class="card">
+<h2>📖 คู่มือการผจญภัย</h2>
+<p>⌨️ <b>คีย์บอร์ดคอมพิวเตอร์:</b> เดินใช้ปุ่ม <b>A / D</b> หรือ <b>⬅️ ➡️</b> | กระโดดใช้ปุ่ม <b>W</b>, <b>⬆️</b> หรือ <b>Spacebar</b></p>
+<p>🩸 <b>ระบบเลือด (HP):</b> เมื่อเดินชนอุปสรรคขวากหนาม เลือดจะค่อยๆ ลดลงอย่างต่อเนื่อง หากหมดหลอดจะฟื้นคืนชีพกลับไปจุดเริ่มต้น</p>
+<p>🚪 <b>ประตูมิติ:</b> ปลายทางของทุกด่านจะมีประตูมิติเพื่อตอบคำถามวัดใจ 1 ข้อ ตอบถูกผ่านด่านทันที ตอบผิดโจทย์จะเปลี่ยนและวาร์ปกลับจุดเริ่ม!</p>
+<button class="btn" onclick="uiClick(); show('home')">← กลับหน้าแรก</button>
+</div>
+</section>
+
+<section id="game" class="screen">
+<div class="card">
+<h2 id="gameTitle" style="margin-top:0;font-size:20px;color:#94a3b8"></h2>
+<div class="gamebox">
+<canvas id="canvas" width="1200" height="520"></canvas>
+<div class="hud">
+<div class="hp-container">
+<span style="font-size:14px;font-weight:bold">🩸 HP</span>
+<div class="hp-bar-bg"><div id="hpFill" class="hp-bar-fill"></div></div>
+<span id="hpText" style="font-size:12px;font-weight:bold">100/100</span>
+</div>
+<div class="hud-info">
+<span>🪙 <b id="gameCoins">0</b></span>
+<span>🌐 <b id="worldStage">1-1</b></span>
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn control" id="left">⬅️</button>
+<button class="btn control" id="jump">⬆️ JUMP</button>
+<button class="btn control" id="right">➡️</button>
+</div>
+<button class="btn red" onclick="uiClick(); leaveGame()">🏳️ ยอมแพ้และออกจากด่าน</button>
+</div>
+</section>
+
+<section id="quiz" class="screen">
+<div class="card question">
+<h2>🧠 ประตูทดสอบปัญญา (ตอบเพื่อผ่านด่าน)</h2>
+<div class="progress"><div id="progress" class="progressbar"></div></div>
+<p id="qnum" class="small"></p>
+<div id="qtext" class="questiontext"></div>
+<div id="answers" class="answers"></div>
+</div>
+</section>
+
+<section id="result" class="screen">
+<div class="card hero">
+<h1>🏆 ปลดปล่อยด่านสำเร็จ!</h1>
+<p id="resultText" style="font-size:20px;color:#4ade80"></p>
+<button class="btn green" onclick="uiClick(); nextStageRedirect()">➡️ ไปด่านต่อไป</button>
+<button class="btn" onclick="uiClick(); show('map')">🗺️ แผนที่โลก</button>
+</div>
+</section>
+</div>
+
+<script>
+/* =====================================================
+AUDIO ENGINE & SETTINGS SYSTEM
+===================================================== */
+let audioCtx = null;
+let bgmInterval = null;
+let bgmStep = 0;
+let settings = JSON.parse(localStorage.getItem("ADV_SETTINGS") || '{"bgm":true,"sfx":true}');
+
+function initAudio() {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function saveSettings() {
+localStorage.setItem("ADV_SETTINGS", JSON.stringify(settings));
+updateSettingsUI();
+}
+function updateSettingsUI() {
+let bBGM = document.getElementById("btnToggleBGM");
+let bSFX = document.getElementById("btnToggleSFX");
+if(bBGM) { bBGM.textContent = settings.bgm ? "เปิด" : "ปิด"; bBGM.className = settings.bgm ? "btn green" : "btn red"; }
+if(bSFX) { bSFX.textContent = settings.sfx ? "เปิด" : "ปิด"; bSFX.className = settings.sfx ? "btn green" : "btn red"; }
+}
+function toggleBGM() {
+settings.bgm = !settings.bgm; saveSettings();
+if(!settings.bgm) stopBGM();
+else if(document.getElementById("game").classList.contains("active")) startBGM();
+}
+function toggleSFX() { settings.sfx = !settings.sfx; saveSettings(); }
+function uiClick() {
+initAudio();
+if (!settings.sfx || !audioCtx) return;
+let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+osc.type = "sine"; osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+}
+function playCoinSound() {
+if (!settings.sfx || !audioCtx) return;
+let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+osc.type = "sine"; osc.frequency.setValueAtTime(587, audioCtx.currentTime); osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.06);
+gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+}
+function playHitSound() {
+if (!settings.sfx || !audioCtx) return;
+let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+osc.type = "sawtooth"; osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+}
+function startBGM() {
+stopBGM(); if (!settings.bgm) return; initAudio();
+const melody = [261, 293, 329, 349, 392, 392, 440, 440, 392, 349];
+bgmStep = 0;
+bgmInterval = setInterval(() => {
+if(!game || game.finished) return;
+if (!audioCtx || !settings.bgm) return;
+let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+osc.type = "triangle"; osc.frequency.setValueAtTime(melody[bgmStep % melody.length], audioCtx.currentTime);
+gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+bgmStep++;
+}, 350);
+}
+function stopBGM() { if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; } }
+
+/* =====================================================
+SAVE SYSTEM & DATA MANAGEMENT
+===================================================== */
+const SAVE = "ADV_RPG_SAVE_V2";
+let data = JSON.parse(localStorage.getItem(SAVE) || "{}");
+data.coins ??= 0;
+data.maxWorld ??= 1;
+data.progress ??= {1:0, 2:0, 3:0, 4:0, 5:0};
+data.owned ??= ["explorer"];
+data.selected ??= "explorer";
+
+function save(){ localStorage.setItem(SAVE, JSON.stringify(data)); updateCoins(); }
+function updateCoins(){
+document.getElementById("coins").textContent = data.coins;
+let g = document.getElementById("gameCoins"); if(g) g.textContent = data.coins;
+}
+
+const worlds = [
+["🌲", "โลกป่าดงดิบ", "Forest ABC", "#1e3a1e", "#34d399"],
+["🌊", "มหาสมุทรอักษร", "Ocean Letters", "#0f2e4a", "#38bdf8"],
+["🚀", "ห้วงอวกาศความรู้", "Space Alphabet", "#170f2e", "#c084fc"],
+["🏰", "ปราสาทเวทมนตร์", "Magic Castle", "#2e1035", "#f472b6"],
+["🐉", "ภูเขาไฟมังกร", "Dragon Mountain", "#2d0b0b", "#f87171"]
+];
+
+const chars = {
+explorer: {name:"นักผจญภัย", price:0, speed:6.2, jump:15.5, maxHp:100, color:"#3b82f6"},
+scientist: {name:"ด็อกเตอร์", price:100, speed:6.8, jump:15.5, maxHp:120, color:"#e2e8f0"},
+robot: {name:"ไซบอร์ก", price:250, speed:7.2, jump:16.0, maxHp:150, color:"#94a3b8"},
+wizard: {name:"จอมเวท", price:500, speed:7.6, jump:16.5, maxHp:130, color:"#a855f7"},
+ninja: {name:"โอนิ", price:900, speed:8.5, jump:17.0, maxHp:160, color:"#334155"},
+dragon: {name:"ดรากูน", price:1500, speed:9.5, jump:18.0, maxHp:200, color:"#f87171"}
+};
+
+let world = 1;
+let stage = 1;
+
+function show(id){
+document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+updateCoins();
+if(id === "map") renderWorlds();
+if(id === "shop") renderShop();
+if(id === "settings") updateSettingsUI();
+}
+
+function renderWorlds(){
+let box=document.getElementById("worldList"); box.innerHTML="";
+worlds.forEach((w,i)=>{
+let n=i+1; let unlocked=n<=data.maxWorld;
+box.innerHTML+=`
+<div class="world ${unlocked?"":"locked"}" style="background:${w[3]}66">
+<div class="big">${w[0]}</div>
+<h3>${w[1]}</h3>
+<p class="small">${w[2]}</p>
+<p class="small" style="color:${w[4]}">ผ่านแล้ว: ${data.progress[n]}/10 ด่าน</p>
+<button class="btn ${unlocked?"primary":""}" ${unlocked?`onclick="uiClick(); openStages(${n})"`:""}>
+${unlocked?"เปิดประตูสู้":"🔒 ล็อก"}
+</button>
+</div>
+`;
+});
+}
+
+function openStages(n){
+world=n; 
+document.getElementById("stageTitle").textContent=worlds[n-1][0]+" "+worlds[n-1][1];
+let box=document.getElementById("stageList"); box.innerHTML="";
+for(let i=1;i<=10;i++){
+let done=i<=data.progress[n]; 
+let unlocked=i<=(data.progress[n]+1);
+box.innerHTML+=`
+<div class="stage ${done?"done":""} ${unlocked?"current":"locked"}">
+<h3>ด่านที่ ${i}</h3>
+<p class="small">${done?"✅ สำเร็จแล้ว":unlocked?"⚔️ พร้อมรบ":"🔒 ล็อก"}</p>
+<button class="btn ${unlocked?"green":""}" ${unlocked?`onclick="uiClick(); startStage(${n},${i})"`:""}>
+${done?"ลุยซ้ำ":"ลุยด่าน"}
+</button>
+</div>
+`;
+}
+show("stages");
+}
+
+function renderShop(){
+let box=document.getElementById("characterList"); box.innerHTML="";
+for(let id in chars){
+let c=chars[id]; let owned=data.owned.includes(id); let selected=data.selected===id;
+box.innerHTML+=`
+<div class="character" style="border-left:5px solid ${c.color}">
+<h3>${c.name}</h3>
+<p class="small">🩸 เลือดสูงสุด: ${c.maxHp}</p>
+<p class="small">⚡ ความเร็ว: ${c.speed}</p>
+<p class="small">⬆️ พลังกระโดด: ${c.jump}</p>
+${selected?"<b>🎮 ใช้งานอยู่</b>":owned?`<button class="btn green" onclick="uiClick(); selectChar('${id}')">สลับใช้</button>`:`<button class="btn gold" onclick="uiClick(); buyChar('${id}')">🪙 ${c.price}</button>`}
+</div>
+`;
+}
+}
+function buyChar(id){
+let c=chars[id]; if(data.coins<c.price){ alert("โทเคนไม่พอค่ะ 🪙"); return; }
+data.coins-=c.price; data.owned.push(id); data.selected=id; save(); renderShop();
+}
+function selectChar(id){ data.selected=id; save(); renderShop(); }
+
+/* =====================================================
+QUESTION BANK (600 ITEMS - DYNAMIC & HYBRID REPLACEMENT)
+===================================================== */
+const BANK=[];
+const wTemplates=[
+["ค่าของ x จากสมการ x + {a} = {b} คือเท่าใด?", ["{x}", "{x1}", "{x2}", "{x3}"], 0, 1],
+["ผลคูณ {a} × {b} มีค่าตรงกับข้อใด?", ["{ans}", "{x1}", "{x2}", "{x3}"], 0, 1],
+["อวัยวะใดทำหน้าที่สูบฉีดโลหิตไปเลี้ยงทั่วร่างกาย?", ["หัวใจ", "ปอด", "ตับ", "สมอง"], 0, 1],
+["ดาวเคราะห์ดวงใดได้ชื่อว่าเป็นดาวฝาแฝดของโลก?", ["ดาวศุกร์", "ดาวอังคาร", "ดาวพฤหัสบดี", "ดาวเสาร์"], 0, 1],
+["แก้สมการหาค่าของ x จากสมการ: {a}x = {ans}", ["{x}", "{x1}", "{x2}", "{x3}"], 0, 2],
+["รากที่สองของจำนวนสัมพันธ์ {ans} คือเท่าใด?", ["{x}", "{x1}", "{x2}", "{x3}"], 0, 2],
+["สารละลายที่มีค่า pH เท่ากับ 3 มีคุณสมบัติอย่างไร?", ["กรด", "เบส", "กลาง", "สารประกอบ"], 0, 2],
+["แก๊สใดจำเป็นต่อกระบวนการสังเคราะห์ด้วยแสงของพืช?", ["คาร์บอนไดออกไซด์", "ออกซิเจน", "ไนโตรเจน", "ไฮโดรเจน"], 0, 2],
+["อนุพันธ์อันดับหนึ่งของฟังก์ชัน f(x) = x³ คืออะไร?", ["3x²", "x²", "3x", "3x³"], 0, 3],
+["หน่วยวัดความถี่ในระบบสากล (SI) คือข้อใด?", ["เฮิรตซ์", "นิวตัน", "จูล", "วัตต์"], 0, 3],
+["กฎข้อที่สองของนิวตันกล่าวถึงความสัมพันธ์ในข้อใด?", ["F = ma", "E = mc²", "V = IR", "P = mv"], 0, 3],
+["สภาวะเงินเฟ้อในระบบเศรษฐกิจส่งผลอย่างไรเด่นชัดที่สุด?", ["ราคาสินค้าทั่วไปสูงขึ้นอย่างต่อเนื่อง", "เงินตรามีมูลค่าเพิ่มขึ้น", "ไม่มีการจ้างงาน", "สินค้าล้นตลาด"], 0, 4],
+["มูลค่าผลิตภัณฑ์มวลรวมภายในประเทศ เรียกสั้นๆ ว่าอะไร?", ["GDP", "GNP", "Inflation", "Tax"], 0, 4],
+["พลังงานจลน์ของวัตถุขึ้นอยู่กับปริมาณใดทางฟิสิกส์?", ["มวลและความเร็ว", "มวลและแรงดัน", "อุณหภูมิ", "ความหนาแน่น"], 0, 5],
+["สมการบรรลือโลก E = mc² เป็นผลงานของนักวิทยาศาสตร์ท่านใด?", ["อัลเบิร์ต ไอน์สไตน์", "เซอร์ ไอแซก นิวตัน", "นีลส์ โบร์", "กาลิเลโอ"], 0, 5]
+];
+
+for(let w=1;w<=5;w++){
+let sub=wTemplates.filter(t=>t[3]===w || (w>3 && t[3]>3));
+for(let i=0;i<120;i++){
+let t=sub[i%sub.length];
+let a=(i%15)+3; let x=(i%8)+2; let b=a+x; let ans=a*x;
+
+let qText=t[0];
+if(qText.includes("{a}")) qText = qText.replace(/{a}/g,a);
+if(qText.includes("{b}")) qText = qText.replace(/{b}/g,b);
+if(qText.includes("{x}")) qText = qText.replace(/{x}/g,x);
+if(qText.includes("{ans}")) qText = qText.replace(/{ans}/g,ans);
+
+let opts=t[1].map(o=>{
+if(typeof o === "string" && o.includes("{")) {
+return o.replace(/{a}/g,a).replace(/{b}/g,b).replace(/{x}/g,x).replace(/{ans}/g,ans).replace(/{x1}/g,x+1).replace(/{x2}/g,x+2).replace(/{x3}/g,x+3);
+}
+return o;
+});
+
+BANK.push({q:qText, a:opts, correct:t[2], world:w});
+}
+}
+
+/* =====================================================
+GAME CORE ENGINE (DYNAMIC THEMES & HP SYSTEM)
+===================================================== */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let keys = {};
+let game = null;
+
+document.addEventListener("keydown", e=>{
+let k=e.key.toLowerCase(); keys[k]=true; initAudio();
+if(["arrowup","arrowleft","arrowright"," ","w","a","d"].includes(k)) e.preventDefault();
+});
+document.addEventListener("keyup", e=>{
+let k=e.key.toLowerCase(); keys[k]=false;
+});
+
+function setupMobileBtn(id,key){
+let b=document.getElementById(id);
+if(b){
+b.onpointerdown=(e)=>{e.preventDefault();initAudio();keys[key]=true;};
+b.onpointerup=(e)=>{e.preventDefault();keys[key]=false;};
+b.onpointerleave=(e)=>{e.preventDefault();keys[key]=false;};
+b.onpointercancel=(e)=>{e.preventDefault();keys[key]=false;};
+}
+}
+setupMobileBtn("left","arrowleft"); setupMobileBtn("right","arrowright");
+let jBtn = document.getElementById("jump");
+if(jBtn){
+jBtn.onpointerdown=(e)=>{
+e.preventDefault(); initAudio(); keys["arrowup"]=true; setTimeout(()=>keys["arrowup"]=false,120);
+};
+}
+
+function startStage(w,s){
+world=w; stage=s; let c=chars[data.selected];
+game={
+x:90, y:300, width:38, height:62, vx:0, vy:0, ground:false,
+maxHp: c.maxHp, hp: c.maxHp, dmgCooldown: 0,
+camera:0, finished:false, coins:[], platforms:[], hazards:[],
+door:{x:3150, y:350, width:85, height:120}
+};
+buildMapTheme();
+document.getElementById("gameTitle").textContent = `${worlds[w-1][0]} ${worlds[w-1][1]} — ด่านที่ ${s}`;
+document.getElementById("worldStage").textContent = `${w}-${s}`;
+updateHpBar();
+show("game"); startBGM(); requestAnimationFrame(loop);
+}
+
+function updateHpBar(){
+if(!game) return;
+let pct = Math.max(0, (game.hp / game.maxHp) * 100);
+document.getElementById("hpFill").style.width = pct + "%";
+document.getElementById("hpText").textContent = `${Math.ceil(game.hp)}/${game.maxHp}`;
+}
+
+function buildMapTheme(){
+game.platforms=[
+{x:0, y:470, width:1100, height:60},
+{x:1220, y:470, width:950, height:60},
+{x:2280, y:470, width:1200, height:60},
+{x:300, y:360, width:200, height:20},
+{x:700, y:280, width:220, height:20},
+{x:1400, y:360, width:200, height:20},
+{x:1800, y:270, width:240, height:20},
+{x:2450, y:350, width:220, height:20},
+{x:2850, y:260, width:220, height:20}
+];
+game.hazards=[
+{x:550, y:440, width:70, height:30},
+{x:1350, y:440, width:80, height:30},
+{x:1700, y:440, width:70, height:30},
+{x:2550, y:440, width:90, height:30},
+{x:2950, y:440, width:60, height:30}
+];
+for(let i=0;i<35;i++){
+game.coins.push({x:200+i*85, y:340-(i%3)*60, taken:false});
+}
+}
+
+function hit(a,b){ return a.x<b.x+b.width && a.x+a.width>b.x && a.y<b.y+b.height && a.y+a.height>b.y; }
+
+function checkCollisions(){
+game.ground=false;
+for(let p of game.platforms){
+if(game.x+game.width>p.x && game.x<p.x+p.width && game.y+game.height>p.y && game.y<p.y+p.height){
+let ox=Math.min(game.x+game.width-p.x, p.x+p.width-game.x);
+let oy=Math.min(game.y+game.height-p.y, p.y+p.height-game.y);
+if(ox<oy){
+if(game.vx>0 && game.x+game.width-game.vx<=p.x) { game.x-=ox; game.vx=0; }
+else if(game.vx<0 && game.x-game.vx>=p.x+p.width) { game.x+=ox; game.vx=0; }
+}else{
+if(game.vy>=0 && game.y+game.height-game.vy<=p.y){ game.y=p.y-game.height; game.vy=0; game.ground=true; }
+else if(game.vy<0){ game.y=p.y+p.height; game.vy=0; }
+}
+}
+}
+}
+
+function updateGame(){
+if(!game || game.finished) return;
+let c=chars[data.selected];
+let left=keys["arrowleft"]||keys["a"];
+let right=keys["arrowright"]||keys["d"];
+let jump=keys["arrowup"]||keys["w"]||keys[" "];
+
+game.vx=left?-c.speed:right?c.speed:0;
+if(jump && game.ground){ game.vy=-c.jump; game.ground=false; }
+
+game.vy+=0.6; if(game.vy>16) game.vy=16;
+game.x+=game.vx; checkCollisions();
+game.y+=game.vy; checkCollisions();
+
+if(game.y>600) applyDamage(game.maxHp*0.4, true); 
+if(game.dmgCooldown>0) game.dmgCooldown--;
+
+for(let h of game.hazards){
+if(hit(game,h)) applyDamage(1.5, false); 
+}
+
+for(let coin of game.coins){
+if(!coin.taken && Math.abs(game.x-coin.x)<40 && Math.abs(game.y-coin.y)<50){
+coin.taken=true; data.coins+=10; save(); playCoinSound();
+}
+}
+
+if(hit(game,game.door)&&!game.finished){
+game.finished=true; stopBGM(); startQuiz();
+}
+game.camera=Math.max(0,Math.min(2400,game.x-400));
+}
+
+function applyDamage(amount, fall){
+if(!game || game.finished) return;
+if(!fall && game.dmgCooldown>0) return;
+game.hp-=amount; updateHpBar();
+if(!fall && game.dmgCooldown<=0){ game.dmgCooldown=20; playHitSound(); }
+
+if(game.hp<=0){
+stopBGM(); alert("เลือดหมดหลอด เสียชีวิตแล้วค่ะ! 🩸");
+game.x=90; game.y=300; game.vx=0; game.vy=0; game.hp=game.maxHp; game.dmgCooldown=0;
+updateHpBar(); startBGM();
+} else if(fall){
+game.x=90; game.y=300; game.vx=0; game.vy=0;
+}
+}
+
+/* =====================================================
+GRAPHICS ART GENERATOR (THEMED BY WORLD)
+===================================================== */
+function drawGame(){
+if(!game) return;
+let theme = worlds[world-1];
+let skyGrd = ctx.createLinearGradient(0,0,0,canvas.height);
+skyGrd.addColorStop(0, theme[3]); skyGrd.addColorStop(1, "#030712");
+ctx.fillStyle=skyGrd; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.save(); ctx.translate(-game.camera,0);
+
+ctx.fillStyle="#ffffff05"; ctx.fillRect(400,100,200,200); ctx.fillRect(1600,80,300,250);
+
+for(let p of game.platforms){
+ctx.fillStyle = ["#14532d", "#1e3a5f", "#1e1b4b", "#4c1d95", "#450a0a"][world-1];
+ctx.fillRect(p.x, p.y, p.width, p.height);
+ctx.fillStyle = theme[4]; ctx.fillRect(p.x, p.y, p.width, 6);
+}
+
+for(let h of game.hazards){
+ctx.save(); ctx.translate(h.x, h.y);
+let hColor = ["#22c55e", "#06b6d4", "#38bdf8", "#ec4899", "#ef4444"][world-1];
+ctx.fillStyle=hColor;
+for(let step=0; step<h.width; step+=20){
+ctx.beginPath(); ctx.moveTo(step, h.height);
+ctx.lineTo(step+10, 0); ctx.lineTo(step+20, h.height);
+ctx.closePath(); ctx.fill();
+}
+ctx.restore();
+}
+
+for(let c of game.coins){
+if(!c.taken){
+ctx.fillStyle="#facc15"; ctx.shadowColor="#eab308"; ctx.shadowBlur=10;
+ctx.beginPath(); ctx.arc(c.x,c.y,11,0,Math.PI*2); ctx.fill();
+ctx.shadowBlur=0;
+}
+}
+
+ctx.fillStyle="#a855f7"; ctx.shadowColor="#d8b4fe"; ctx.shadowBlur=20;
+ctx.fillRect(game.door.x, game.door.y, game.door.width, game.door.height);
+ctx.shadowBlur=0;
+ctx.fillStyle="white"; ctx.font="35px Arial"; ctx.fillText("🧠", game.door.x+24, game.door.y+70);
+
+drawHero();
+ctx.restore();
+}
+
+function drawHero(){
+let c=chars[data.selected];
+let time=performance.now()/1000;
+let moving=Math.abs(game.vx)>.2;
+let walkCycle=moving?Math.sin(time*15)*7:0;
+
+ctx.save();
+let x=game.x+19; let y=game.y+31;
+if(game.dmgCooldown % 4 > 2) ctx.globalAlpha = 0.3;
+
+ctx.fillStyle="#00000044"; ctx.beginPath(); ctx.ellipse(x, game.y+60, 18, 5, 0, 0, Math.PI*2); ctx.fill();
+
+ctx.fillStyle=c.color; ctx.beginPath(); ctx.roundRect(x-15, y-10, 30, 32, 6); ctx.fill();
+ctx.fillStyle="#fbcfe8"; ctx.beginPath(); ctx.arc(x, y-22, 13, 0, Math.PI*2); ctx.fill();
+ctx.fillStyle="#0f172a"; ctx.beginPath(); ctx.arc(x-4, y-24, 2, 0, Math.PI*2); ctx.arc(x+4, y-24, 2, 0, Math.PI*2); ctx.fill();
+ctx.strokeStyle="#1e293b"; ctx.lineWidth=6;
+ctx.beginPath(); ctx.moveTo(x-6, y+22); ctx.lineTo(x-6, y+31+walkCycle);
+ctx.moveTo(x+6, y+22); ctx.lineTo(x+6, y+31-walkCycle); ctx.stroke();
+ctx.restore();
+}
+
+function loop(){
+if(!document.getElementById("game").classList.contains("active")) return;
+updateGame(); drawGame(); requestAnimationFrame(loop);
+}
+function leaveGame(){ stopBGM(); openStages(world); }
+
+/* =====================================================
+QUIZ LOGIC PROCESS
+===================================================== */
+let currentQuestion = null;
+function startQuiz(){
+let pool = BANK.filter(q => q.world === world);
+pool.sort(() => Math.random() - 0.5);
+
+let raw = pool[0];
+
+let indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+let randomizedAnswers = indices.map(idx => raw.a[idx]);
+let newCorrectIndex = indices.indexOf(raw.correct);
+
+currentQuestion = {
+q: raw.q,
+a: randomizedAnswers,
+correct: newCorrectIndex
+};
+
+show("quiz");
+document.getElementById("qnum").textContent = `ด่าน ${world}-${stage} • ด่านตัดสินแห่งปัญญา`;
+document.getElementById("qtext").textContent = currentQuestion.q;
+let box = document.getElementById("answers"); box.innerHTML = "";
+currentQuestion.a.forEach((a, i) => {
+let b = document.createElement("button"); b.className = "answer"; b.textContent = a;
+b.onclick = () => checkAnswer(i, b); box.appendChild(b);
+});
+}
+
+function checkAnswer(selected, button){
+document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+if (selected === currentQuestion.correct) {
+button.classList.add("correct"); data.coins += 80; save();
+setTimeout(() => {
+if(stage>data.progress[world]) data.progress[world]=stage;
+if(stage===10 && world<5) data.maxWorld = Math.max(data.maxWorld, world+1);
+data.coins+=120; save();
+document.getElementById("resultText").textContent = `สำเร็จด่าน ${world}-${stage} เรียบร้อย ได้รับรางวัลโทเคนเพิ่มขวัญถุง!`;
+show("result");
+}, 800);
+} else {
+button.classList.add("wrong");
+setTimeout(() => {
+alert("คำตอบไม่ถูกต้องประตูปิดระบบทำการสุ่มโจทย์ใหม่และวาร์ปคุณกลับ!");
+keys = {}; game.x = 90; game.y = 300; game.vx = 0; game.vy = 0; game.hp = game.maxHp;
+game.camera = 0; game.finished = false; updateHpBar();
+show("game"); startBGM(); requestAnimationFrame(loop);
+}, 800);
+}
+}
+
+function nextStageRedirect() {
+if(stage < 10) {
+openStages(world);
+} else {
+show('map');
+}
+}
+
+updateCoins();
+renderWorlds();
+renderShop();
+</script>
+</body>
+</html>
+
